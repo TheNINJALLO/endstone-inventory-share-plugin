@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.29)
 project(inventory_sync VERSION 0.11.17 LANGUAGES CXX)
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 include(FetchContent)
