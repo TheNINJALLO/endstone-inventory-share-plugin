@@ -38,7 +38,7 @@ def main():
     settings = [] if windows else ["-s", "compiler.libcxx=libc++"]
     run("conan", "install", root / "native", "--output-folder", output,
         "--profile:host", profile, "--profile:build", profile, "--build=missing",
-        "-s", "build_type=Release", "-s", "compiler.cppstd=20", *settings)
+        "-s", "build_type=Release", "-s", "compiler.cppstd=23", *settings)
     overrides = [f"-DFETCHCONTENT_SOURCE_DIR_ENDSTONE={args.sdk.resolve()}"] if args.sdk else []
     run("cmake", "--fresh", "-S", root / "native", "-B", output, "-G", "Ninja",
         "-DCMAKE_BUILD_TYPE=Release", f"-DCMAKE_TOOLCHAIN_FILE={output / 'conan_toolchain.cmake'}",

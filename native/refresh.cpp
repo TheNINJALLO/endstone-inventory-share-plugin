@@ -11,6 +11,11 @@
 #define INVENTORY_SYNC_EXPORT __attribute__((visibility("default")))
 #endif
 
+extern "C" INVENTORY_SYNC_EXPORT const char *invshare_endstone_version()
+{
+    return "0.11.17";
+}
+
 extern "C" INVENTORY_SYNC_EXPORT int invshare_refresh(PyObject *object)
 {
     auto *inventory = pybind11_conduit_v1::get_type_pointer_ephemeral<endstone::PlayerInventory>(object);

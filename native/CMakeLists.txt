@@ -1,13 +1,13 @@
 cmake_minimum_required(VERSION 3.29)
-project(inventory_sync VERSION 0.11.16 LANGUAGES CXX)
-set(CMAKE_CXX_STANDARD 20)
+project(inventory_sync VERSION 0.11.17 LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 include(FetchContent)
-# Endstone v0.11.16, BDS 1.26.65.1. Compile against the exact runtime SDK.
+# Endstone v0.11.17, BDS 1.26.70.3. Compile against the exact runtime SDK.
 FetchContent_Declare(endstone
     GIT_REPOSITORY https://github.com/EndstoneMC/endstone.git
-    GIT_TAG 23cb5758bdc070888cb89ecd1541ef25c4305b5c
+    GIT_TAG 8504e04d2660d616a33fbe0730419e357f27d840
     SOURCE_SUBDIR inventory-sync-no-subproject)
 FetchContent_MakeAvailable(endstone)
 find_package(Python3 COMPONENTS Interpreter Development.SABIModule REQUIRED)
@@ -16,7 +16,6 @@ find_package(EnTT REQUIRED)
 find_package(expected-lite REQUIRED)
 find_package(glm REQUIRED)
 find_package(Microsoft.GSL REQUIRED)
-find_package(raknet REQUIRED)
 find_package(pybind11 REQUIRED)
 
 # These format expressions in the pinned SDK are not accepted by standalone
@@ -31,7 +30,7 @@ endif()
 # Keep the pinned SDK checkout untouched, including when supplied read-only.
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/include/bedrock/platform")
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/include/bedrock/platform/result.h" "${result_text}")
-set(ENDSTONE_VERSION_FULL "0.11.16")
+set(ENDSTONE_VERSION_FULL "0.11.17")
 configure_file("${endstone_SOURCE_DIR}/include/endstone/version.h.in" "include/endstone/version.h" @ONLY)
 
 add_library(inventory_sync SHARED refresh.cpp
@@ -41,7 +40,7 @@ add_library(inventory_sync SHARED refresh.cpp
 target_include_directories(inventory_sync PRIVATE
     "${CMAKE_CURRENT_BINARY_DIR}/include" "${endstone_SOURCE_DIR}/include" "${endstone_SOURCE_DIR}/src")
 target_link_libraries(inventory_sync PRIVATE Python3::SABIModule Boost::headers EnTT::EnTT
-    nonstd::expected-lite glm::glm Microsoft.GSL::GSL raknet::raknet pybind11::headers)
+    nonstd::expected-lite glm::glm Microsoft.GSL::GSL pybind11::headers)
 target_compile_definitions(inventory_sync PRIVATE ENTT_NO_MIXIN=1 ENTT_SPARSE_PAGE=2048 ENTT_PACKED_PAGE=128)
 if(MSVC)
     if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
