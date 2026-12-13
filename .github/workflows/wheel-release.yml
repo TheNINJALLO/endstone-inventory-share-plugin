@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - run: python -m pip install 'endstone>=0.11.16,<0.11.17' PyMySQL pycryptodome pytest ruff
+      - run: python -m pip install 'endstone>=0.11.17,<0.11.18' PyMySQL pycryptodome pytest ruff
       - name: Run lifecycle and MariaDB regression tests
         env:
           INVSHARE_TEST_PORT: "3306"
@@ -57,7 +57,7 @@ jobs:
           python-version: "3.11"
       - name: Linux Clang and libc++
         if: runner.os == 'Linux'
-        uses: EndstoneMC/endstone/.github/actions/setup-clang@23cb5758bdc070888cb89ecd1541ef25c4305b5c
+        uses: EndstoneMC/endstone/.github/actions/setup-clang@8504e04d2660d616a33fbe0730419e357f27d840
         with:
           llvm-version: "20"
       - uses: ilammy/msvc-dev-cmd@v1
