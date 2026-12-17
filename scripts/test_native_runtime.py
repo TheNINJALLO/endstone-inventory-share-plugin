@@ -104,9 +104,9 @@ class Probe(Plugin):
         }))
         self.logger.info("INVSHARE_NATIVE_RUNTIME_PASSED")
 ''', "utf-8")
-    info = packages / "inventory_share_native_probe-1.0.0.dist-info"
+    info = packages / "endstone_inventory_share_native_probe-1.0.0.dist-info"
     info.mkdir()
-    (info / "METADATA").write_text("Metadata-Version: 2.1\nName: inventory-share-native-probe\nVersion: 1.0.0\n", "utf-8")
+    (info / "METADATA").write_text("Metadata-Version: 2.1\nName: endstone-inventory-share-native-probe\nVersion: 1.0.0\n", "utf-8")
     (info / "entry_points.txt").write_text("[endstone]\ninvshare-native-probe = inventory_share_native_probe:Probe\n", "utf-8")
     if os.name == "nt":
         from endstone.cli.windows import WindowsBootstrap as Bootstrap, PopenWithDll
@@ -137,6 +137,8 @@ class Probe(Plugin):
     try:
         deadline = time.monotonic() + 120
         while time.monotonic() < deadline:
+            if any(token in "".join(lines) for token in ("Error occurred when trying to load plugin", "Error occurred while enabling")):
+                raise AssertionError("Native probe failed to load: " + "".join(lines[-30:]))
             if any("Server started" in line for line in lines) and (output / "probe.json").exists():
                 break
             if process.poll() is not None:
