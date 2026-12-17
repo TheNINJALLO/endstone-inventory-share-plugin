@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import logging
 import os
 from pathlib import Path
 import shutil
@@ -9,10 +10,12 @@ import subprocess
 import sys
 import threading
 import time
+from types import SimpleNamespace
 import urllib.request
 import zipfile
 
 import endstone
+from importlib_metadata import distribution
 
 
 PROFILES = {
@@ -104,10 +107,21 @@ class Probe(Plugin):
         }))
         self.logger.info("INVSHARE_NATIVE_RUNTIME_PASSED")
 ''', "utf-8")
-    info = packages / "endstone_inventory_share_native_probe-1.0.0.dist-info"
+    entry_name = "invshare-native-probe"
+    distribution_name = "endstone-" + entry_name
+    info = packages / (distribution_name.replace("-", "_") + "-1.0.0.dist-info")
     info.mkdir()
-    (info / "METADATA").write_text("Metadata-Version: 2.1\nName: endstone-inventory-share-native-probe\nVersion: 1.0.0\n", "utf-8")
-    (info / "entry_points.txt").write_text("[endstone]\ninvshare-native-probe = inventory_share_native_probe:Probe\n", "utf-8")
+    (info / "METADATA").write_text(f"Metadata-Version: 2.1\nName: {distribution_name}\nVersion: 1.0.0\n", "utf-8")
+    (info / "entry_points.txt").write_text(f"[endstone]\n{entry_name} = inventory_share_native_probe:Probe\n", "utf-8")
+    # Exercise the SDK's actual distribution/entry-point/description validation
+    # before starting the native server. The probe is not enabled here.
+    from endstone.plugin.plugin_loader import PythonPluginLoader
+    sys.path.insert(0, str(packages))
+    loader = SimpleNamespace(server=SimpleNamespace(logger=logging.getLogger("native-probe-preflight")),
+                             SUPPORTED_API=PythonPluginLoader.SUPPORTED_API, _plugins=[])
+    entry = next(iter(distribution(distribution_name).entry_points.select(group="endstone")))
+    assert PythonPluginLoader._load_plugin_from_ep(loader, entry) is not None
+    sys.path.remove(str(packages))
     if os.name == "nt":
         from endstone.cli.windows import WindowsBootstrap as Bootstrap, PopenWithDll
         process_class = PopenWithDll
