@@ -1,4 +1,4 @@
-name: Publish qualified Endstone 0.11.17 artifacts
+name: Publish qualified Endstone 0.11.18 artifacts
 
 'on':
   push:
@@ -20,25 +20,28 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(gh api repos/${{ github.repository }}/actions/runs/49177689444 --jq .conclusion)" = success
-          test "$(gh api repos/${{ github.repository }}/actions/runs/49177689444 --jq .head_sha)" = d35d7377f5e570a735a846d1885b3c0be726a76c
-          git diff --exit-code d35d7377f5e570a735a846d1885b3c0be726a76c "$GITHUB_SHA" -- src native pyproject.toml hatch_build.py scripts/build_native.py
+          test "$(gh api repos/${{ github.repository }}/actions/runs/49961343613 --jq .conclusion)" = success
+          test "$(gh api repos/${{ github.repository }}/actions/runs/49961343613 --jq .head_sha)" = 73960cee8ceef2b05288834056fd873b86011dac
+          git diff --exit-code 73960cee8ceef2b05288834056fd873b86011dac "$GITHUB_SHA" -- src native pyproject.toml hatch_build.py scripts/build_native.py scripts/test_native_runtime.py
       - name: Download the qualified platform wheels
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download 49177689444 --name wheel-win_amd64 --dir dist
-          gh run download 49177689444 --name wheel-linux_x86_64 --dir dist
-          sha256sum dist/*.whl > dist/SHA256SUMS
+          gh run download 49961343613 --name wheel-win_amd64 --dir dist
+          gh run download 49961343613 --name wheel-linux_x86_64 --dir dist
+      - name: Bind each wheel to its runtime evidence
+        run: |
+          python scripts/verify_qualified_release.py --dist dist --commit 73960cee8ceef2b05288834056fd873b86011dac --run 49961343613
+          sha256sum dist/*.whl dist/*.json dist/*.log > dist/SHA256SUMS
       - name: Publish verified platform wheels
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          if gh release view v2.7.15 >/dev/null 2>&1; then
+          if gh release view v2.7.16 >/dev/null 2>&1; then
             echo 'Release already exists; preserving its qualified artifacts.'
             exit 0
           fi
-          gh release create v2.7.15 --draft --target "$GITHUB_SHA" --title v2.7.15 --notes-file docs/releases/v2.7.15.md
-          gh release upload v2.7.15 dist/*.whl dist/SHA256SUMS
-          gh release edit v2.7.15 --draft=false --latest
+          gh release create v2.7.16 --draft --target "$GITHUB_SHA" --title v2.7.16 --notes-file docs/releases/v2.7.16.md
+          gh release upload v2.7.16 dist/*.whl dist/*.json dist/*.log dist/SHA256SUMS
+          gh release edit v2.7.16 --draft=false --latest

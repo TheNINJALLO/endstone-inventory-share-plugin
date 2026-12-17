@@ -4,9 +4,9 @@
 
 > Item-storage safety release **2.7.13** targets Endstone **0.11.15 / BDS 1.26.60.6**. Native typed NBT is authoritative for bundles and lore. Legacy companion records stay in SQL for manual recovery; no additive restore is dispatched. Failed final capture or pending Backpacks recovery holds shared ownership. Keep both recovery journals with server data. Cross-server backpack contents still require the same Backpacks MySQL database on every server. The native helper is unchanged from qualified 2.7.12; current evidence records the checks actually rerun.
 
-# Inventory Share v2.7.13
+# Inventory Share v2.7.16
 
-Download [v2.7.13](https://github.com/TheNINJALLO/endstone-inventory-share-plugin/releases/tag/v2.7.13). Current safety evidence: [2.7.13 validation](docs/validation-2.7.13.md). The 2.7.12 baseline details below are historical.
+Download [v2.7.16](https://github.com/TheNINJALLO/endstone-inventory-share-plugin/releases/tag/v2.7.16). Current runtime scope: [2.7.16 release notes](docs/releases/v2.7.16.md). The [2.7.13 safety validation](docs/validation-2.7.13.md) and 2.7.12 baseline below apply to their original runtimes.
 
 Share inventories, armor, offhand, ender chests, XP, Money scores, tags, and per-server locations through MySQL/MariaDB. Item NBT and unresolved custom items are preserved in JSON storage.
 
@@ -40,13 +40,13 @@ Share inventories, armor, offhand, ender chests, XP, Money scores, tags, and per
 ## Install or upgrade
 
 1. Back up the shared database, worlds, and Inventory Share's plugin data directories.
-2. Stop the servers moving to Endstone 0.11.15 / BDS 1.26.60.6 and replace their old wheel with the matching v2.7.12 platform wheel. Keep each other server's plugin matched to its own runtime. If upgrading a pre-session-token writer, stop all sharing servers and upgrade them together.
+2. Stop the servers moving to Endstone 0.11.18 / BDS 1.26.71.1 and replace their old wheel with the matching v2.7.16 platform wheel. Keep each other server's plugin matched to its own runtime. If upgrading a pre-session-token writer, stop all sharing servers and upgrade them together.
 3. Keep each server's existing plugin data directory and configuration. Start one server in maintenance mode to run the additive schema migration, then check the console for errors. Migration adds `session_token` and normalizes the old text login flag without deleting inventories.
 4. Legacy flags left after an old reboot recover automatically when each affected player joins. No per-player command or configuration change is needed. The old flag cannot identify a live pre-token server, so those old servers must stay stopped until upgraded.
 5. Start the other servers, allow players to reconnect, and use the console's `stop` command for planned restarts.
 
 ```sh
-gh release download v2.7.12 --repo TheNINJALLO/endstone-inventory-share-plugin --pattern "*linux_x86_64.whl"
+gh release download v2.7.16 --repo TheNINJALLO/endstone-inventory-share-plugin --pattern "*linux_x86_64.whl"
 ```
 
 For Windows, use `--pattern "*win_amd64.whl"` instead. Install only one Inventory Share wheel. An unsupported runtime logs `Inventory Share is not ready` and blocks logins before restoring inventories; update the runtime to the supported build instead of bypassing the check. After restarting, affected players can reconnect normally.
@@ -107,8 +107,8 @@ This update cannot reconstruct items already overwritten by an older release. Re
 
 | Component | Requirement / validation |
 |---|---|
-| Endstone | `0.11.15`, API `0.11` |
-| BDS | Exactly `1.26.60.6` x86-64, Windows or Linux; executable SHA-256 checked at startup |
+| Endstone | Exactly `0.11.18`, API `0.11` |
+| BDS | Exactly `1.26.71.1` x86-64, Windows or Linux; executable SHA-256 checked at startup |
 | Python | CPython `>=3.11`; stable-ABI native wheel. Historical native qualification and current candidate checks are recorded separately. |
 | Linux OS | glibc 2.35 or newer (Ubuntu 22.04 build); Alpine/musl is unsupported |
 | Database | MySQL/MariaDB with InnoDB; tests use MariaDB `11.4` |
