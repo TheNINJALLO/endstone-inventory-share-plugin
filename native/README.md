@@ -1,6 +1,6 @@
 # Native inventory synchronization
 
-The bridge calls `Mob::sendInventory(false)` through Endstone's native player inventory wrapper. It uses pinned Endstone v0.11.17 headers and pybind11's checked conduit to obtain the C++ inventory pointer. There are no hand-written object offsets, function addresses, synthetic stack IDs, or client transaction overrides. This release targets Endstone 0.11.17 and BDS 1.26.70.3.
+The bridge calls `Mob::sendInventory(false)` through Endstone's native player inventory wrapper. It uses pinned Endstone v0.11.18 headers and pybind11's checked conduit to obtain the C++ inventory pointer. There are no hand-written object offsets, function addresses, synthetic stack IDs, or client transaction overrides. This release targets Endstone 0.11.18 and BDS 1.26.71.1.
 
 The bridge uses the CPython 3.10 stable ABI (`Py_LIMITED_API=0x030A0000`) and runs on the server thread with the GIL retained. Python verifies the BDS executable SHA-256 and Endstone version before loading it. Unknown builds remain blocked before shared data is applied.
 
@@ -16,8 +16,8 @@ python scripts/build_native.py --output scratch/native
 
 Set `INVSHARE_NATIVE_LIBRARY` to `scratch/native/inventory_sync.so` (Linux) or `scratch/native/inventory_sync.dll` (Windows), then run `python -m build --wheel`. The build refuses to package a wheel without the helper. Linux release builds use Ubuntu 22.04 and static libc++; glibc 2.35+ is required. No BDS server files are included in the wheel.
 
-`CMakeLists.txt` fetches Endstone commit `8504e04d2660d616a33fbe0730419e357f27d840`. Two unsupported formatting expressions in `result.h` are replaced in a generated build-directory copy; the SDK checkout remains untouched, and layouts and inventory behavior are unchanged. `--sdk` may use an already checked-out copy of that same commit. Dependency versions are pinned in `conanfile.py`.
+`CMakeLists.txt` fetches Endstone commit `d90d27a2add4991c5fd24c6440bf80f3bedc92e5`. Two unsupported formatting expressions in `result.h` are replaced in a generated build-directory copy; the SDK checkout remains untouched, and layouts and inventory behavior are unchanged. `--sdk` may use an already checked-out copy of that same commit. Dependency versions are pinned in `conanfile.py`.
 
 Bundled notices and licenses are in `src/endstone_inventory_share_plugin/_native/`. Before adding a new runtime profile, qualify the actual platform wheel with both live fixtures and update the validation record.
 
-For 2.7.15, both platform wheels build in CI and the MariaDB regression suite passes on Python 3.11, 3.13 and 3.14. The exact Windows wheel passes SDK/binary guard and invalid-object checks inside BDS 1.26.70.3. Actual player restore/refresh and connected-client acceptance for the new runtime remain untested.
+For 2.7.16, CI builds both platform wheels and requires the lifecycle/MariaDB suites on Python 3.11, 3.13 and 3.14. `scripts/test_native_runtime.py` checks each packaged bridge inside BDS 1.26.71.1 and records its wheel hash, exact runtime guard, invalid-object rejection and clean shutdown. These headless checks do not exercise player restore/refresh or connected-client equipment; those acceptance results must be recorded separately.

@@ -9,8 +9,8 @@ import sys
 
 # Exact official BDS identities; the bridge must also identify the matching SDK.
 PROFILES = {
-    "linux": ("inventory_sync.so", "99974bcda94f033a3b715e159a2b6b55da684a9fbe2eb9dfec1d4506f5ed46d7"),
-    "win32": ("inventory_sync.dll", "d3a63550e2a8c414941cfed0db71460ecf02b5abb62ce63d65eb9a44b6f684dd"),
+    "linux": ("inventory_sync.so", "e8acca93e468e523677c2958c9c93c1aab8e26e85c38a7cced9aa1c85514c765"),
+    "win32": ("inventory_sync.dll", "b291c6ad67f821e3fedef46a0b6f11a18c9168de7b4f321c7db8d69ad3680cd0"),
 }
 _library = None
 
@@ -34,22 +34,22 @@ def ensure_native():
     if _library is not None:
         return _library
     if sys.platform not in PROFILES or platform.machine().lower() not in {"amd64", "x86_64"}:
-        raise RuntimeError("Inventory Share requires Windows/Linux x86-64 BDS 1.26.70.3")
-    if version("endstone") != "0.11.17":
-        raise RuntimeError("Inventory refresh requires Endstone 0.11.17 with BDS 1.26.70.3")
+        raise RuntimeError("Inventory Share requires Windows/Linux x86-64 BDS 1.26.71.1")
+    if version("endstone") != "0.11.18":
+        raise RuntimeError("Inventory refresh requires Endstone 0.11.18 with BDS 1.26.71.1")
     filename, expected = PROFILES[sys.platform]
     digest = hashlib.sha256()
     with _executable().open("rb") as executable:
         for chunk in iter(lambda: executable.read(1024 * 1024), b""):
             digest.update(chunk)
     if digest.hexdigest() != expected:
-        raise RuntimeError("Unsupported Bedrock binary for native inventory refresh; use BDS 1.26.70.3")
+        raise RuntimeError("Unsupported Bedrock binary for native inventory refresh; use BDS 1.26.71.1")
     # PyDLL retains the GIL, propagates CPython errors, and allows native send
     # callbacks to enter Endstone's Python packet listeners on the server thread.
     library = ctypes.PyDLL(str(Path(__file__).parent / "_native" / filename))
     library.invshare_endstone_version.argtypes = []
     library.invshare_endstone_version.restype = ctypes.c_char_p
-    if library.invshare_endstone_version() != b"0.11.17":
+    if library.invshare_endstone_version() != b"0.11.18":
         raise RuntimeError("Native inventory bridge was built for a different Endstone SDK; rebuild native/")
     library.invshare_refresh.argtypes = [ctypes.py_object]
     library.invshare_refresh.restype = ctypes.c_int

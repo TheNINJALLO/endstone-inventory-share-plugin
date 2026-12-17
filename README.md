@@ -1,4 +1,4 @@
-> Compatibility build **2.7.15** targets **Endstone 0.11.17 / BDS 1.26.70.3**, protocol **2259**. Use the matching **BlockData 0.6.11**, **Enchantment 1.1.9** and **WorldChunks 0.3.6** bundles where applicable. API level remains **0.11**. Preserve configuration and player data; historical validation below refers to its original builds.
+> Compatibility build **2.7.16** targets **Endstone 0.11.18 / BDS 1.26.71.1**, protocol **2259**. Install the matching Linux or Windows native wheel. It includes the rebuilt inventory bridge and checks the exact SDK and BDS executable. Keep configuration, the shared database and recovery journals. See [2.7.16 release notes](docs/releases/v2.7.16.md); older validation below applies to its original runtime.
 
 <p align="center"><img src="docs/assets/banner.svg" width="100%" alt="Endstone Inventory Share"></p>
 

@@ -13,7 +13,7 @@
 
 extern "C" INVENTORY_SYNC_EXPORT const char *invshare_endstone_version()
 {
-    return "0.11.17";
+    return "0.11.18";
 }
 
 extern "C" INVENTORY_SYNC_EXPORT int invshare_refresh(PyObject *object)

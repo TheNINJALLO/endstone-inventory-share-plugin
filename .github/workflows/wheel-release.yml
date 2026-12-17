@@ -3,6 +3,7 @@ name: Build wheel and publish release
 on:
   push:
     tags: ["v*"]
+    branches: ["compat/endstone-0.11.18"]
   pull_request:
   workflow_dispatch:
 
@@ -30,7 +31,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - run: python -m pip install 'endstone>=0.11.17,<0.11.18' PyMySQL pycryptodome pytest ruff
+      - run: python -m pip install 'endstone>=0.11.18,<0.11.19' PyMySQL pycryptodome pytest ruff
       - name: Run lifecycle and MariaDB regression tests
         env:
           INVSHARE_TEST_PORT: "3306"
@@ -57,7 +58,7 @@ jobs:
           python-version: "3.11"
       - name: Linux Clang and libc++
         if: runner.os == 'Linux'
-        uses: EndstoneMC/endstone/.github/actions/setup-clang@8504e04d2660d616a33fbe0730419e357f27d840
+        uses: EndstoneMC/endstone/.github/actions/setup-clang@d90d27a2add4991c5fd24c6440bf80f3bedc92e5
         with:
           llvm-version: "20"
       - uses: ilammy/msvc-dev-cmd@v1
@@ -73,10 +74,18 @@ jobs:
         env:
           INVSHARE_NATIVE_LIBRARY: scratch/native/${{ matrix.library }}
         run: python -m build --wheel
+      - name: Install the exact runtime for the packaged bridge
+        run: python -m pip install endstone==0.11.18 PyMySQL pycryptodome bedrock-protocol-packets-ng
+      - name: Verify the packaged bridge inside official BDS
+        run: python scripts/test_native_runtime.py --wheel-dir dist --output scratch/native-runtime --report dist/inventory-share-runtime-${{ matrix.platform }}.json
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: wheel-${{ matrix.platform }}
-          path: dist/*.whl
+          path: |
+            dist/*.whl
+            dist/inventory-share-runtime-${{ matrix.platform }}.json
+            dist/inventory-share-runtime-${{ matrix.platform }}.log
           if-no-files-found: error
 
   publish:

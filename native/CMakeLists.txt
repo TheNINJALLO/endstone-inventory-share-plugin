@@ -1,13 +1,13 @@
 cmake_minimum_required(VERSION 3.29)
-project(inventory_sync VERSION 0.11.17 LANGUAGES CXX)
+project(inventory_sync VERSION 0.11.18 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 include(FetchContent)
-# Endstone v0.11.17, BDS 1.26.70.3. Compile against the exact runtime SDK.
+# Endstone v0.11.18, BDS 1.26.71.1. Compile against the exact runtime SDK.
 FetchContent_Declare(endstone
     GIT_REPOSITORY https://github.com/EndstoneMC/endstone.git
-    GIT_TAG 8504e04d2660d616a33fbe0730419e357f27d840
+    GIT_TAG d90d27a2add4991c5fd24c6440bf80f3bedc92e5
     SOURCE_SUBDIR inventory-sync-no-subproject)
 FetchContent_MakeAvailable(endstone)
 find_package(Python3 COMPONENTS Interpreter Development.SABIModule REQUIRED)
@@ -30,7 +30,7 @@ endif()
 # Keep the pinned SDK checkout untouched, including when supplied read-only.
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/include/bedrock/platform")
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/include/bedrock/platform/result.h" "${result_text}")
-set(ENDSTONE_VERSION_FULL "0.11.17")
+set(ENDSTONE_VERSION_FULL "0.11.18")
 configure_file("${endstone_SOURCE_DIR}/include/endstone/version.h.in" "include/endstone/version.h" @ONLY)
 
 add_library(inventory_sync SHARED refresh.cpp
